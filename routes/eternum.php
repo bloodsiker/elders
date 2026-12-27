@@ -5,6 +5,7 @@ use App\Http\Controllers\Eternum\DungeonController;
 use App\Http\Controllers\Eternum\HomeController;
 use App\Http\Controllers\Eternum\MagicController;
 use App\Http\Controllers\Eternum\WorldController;
+use App\Http\Middleware\EnsureEternumData;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -16,7 +17,7 @@ Route::middleware(['web', 'game:eternum'])->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('eternum.home');
     Route::redirect('eternum', '/', 301);
 
-    Route::prefix('eternum')->name('eternum.')->group(function () {
+    Route::prefix('eternum')->name('eternum.')->middleware(EnsureEternumData::class)->group(function () {
         Route::get('monsters', [CatalogController::class, 'monsters'])->name('monsters');
         Route::get('monster/{id}', [CatalogController::class, 'monster'])->whereNumber('id')->name('monster');
         Route::get('items', [CatalogController::class, 'items'])->name('items');

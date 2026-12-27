@@ -22,6 +22,15 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function testEternumSurvivesMissingImportAfterFreshDeploy()
+    {
+        // test DB has no eternum_* tables, exactly like production before the first `eternum:import`
+        $this->get('/')->assertStatus(200)->assertSee('Данные справочника загружаются');
+        $this->get('/eternum/monsters')->assertStatus(503);
+        $this->get('/sitemap.xml')->assertStatus(200)->assertDontSee('eternum-');
+        $this->get('/robots.txt')->assertStatus(200)->assertSee('Sitemap:');
+    }
+
     public function testLegacySkazanieUrlsRedirectPermanently()
     {
         $this->get('/monsters')->assertStatus(301)->assertRedirect('/skazanie/monsters');

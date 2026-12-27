@@ -16,6 +16,11 @@ class HomeController extends EternumController
     {
         $seo = $this->seo('Справочник', 'Справочник по браузерной MMORPG «Вечность» (Eternum): монстры и боссы, предметы, карты мира, НПС, квесты, подземелья и магия.');
 
+        // before the first `eternum:import` the tables do not exist yet (fresh deploy): keep "/" alive
+        if (! \App\Http\Middleware\EnsureEternumData::ready()) {
+            return view('eternum.empty', compact('seo'));
+        }
+
         $counts = [
             'monsters' => Monster::count(),
             'items' => Item::count(),
