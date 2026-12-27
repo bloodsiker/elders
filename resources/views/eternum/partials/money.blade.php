@@ -1,0 +1,2 @@
+{{-- Game currency, rendered like in the game: coin icon + amount + "монет". Params: $amount, $to (optional upper bound) --}}
+<span class="money"><img src="{{ \App\Support\Eternum::asset('/img/icon/m_game.gif') }}" alt="" width="14" height="14">{{ number_format((int) $amount, 0, '', ' ') }}@isset($to)–{{ number_format((int) $to, 0, '', ' ') }}@endisset {{ trans_choice('монета|монеты|монет', (int) ($to ?? $amount), [], 'ru') }}</span>

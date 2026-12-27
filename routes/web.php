@@ -8,7 +8,6 @@ use App\Http\Controllers\Admin\QuestCategoryController;
 use App\Http\Controllers\Admin\QuestController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\HomeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,21 +20,17 @@ use App\Http\Controllers\HomeController;
 |
 */
 
-Route::middleware('web')->group(function () {
+// SEO: sitemap index + per-section sitemaps, dynamic robots.txt
+Route::get('sitemap.xml', [\App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap.index');
+Route::get('sitemaps/{section}.xml', [\App\Http\Controllers\SitemapController::class, 'section'])
+    ->where('section', '[a-z-]+')->name('sitemap.section');
+Route::get('robots.txt', [\App\Http\Controllers\SitemapController::class, 'robots'])->name('robots');
 
-    Route::get('maps', [HomeController::class, 'maps'])->name('maps');
-    Route::get('items', [HomeController::class, 'items'])->name('items');
-    Route::get('item/{id}', [HomeController::class, 'itemDetails'])->name('item.details');
-    Route::get('nps', [HomeController::class, 'nps'])->name('nps');
-    Route::get('quests/{slug}', [HomeController::class, 'categoryQuests'])->name('quest.category');
-    Route::get('quests', [HomeController::class, 'quests'])->name('quests');
-    Route::get('quest/{id}', [HomeController::class, 'quest'])->name('quest');
-    Route::get('artifacts', [HomeController::class, 'artifacts'])->name('artifacts');
-    Route::get('monsters', [HomeController::class, 'monsters'])->name('monsters');
-    Route::get('location/{id}', [HomeController::class, 'location'])->name('location');
-    Route::get('monster/{id}/{child_id}', [HomeController::class, 'monsterDetails'])->name('monster.details');
-    Route::get('monster/{id}', [HomeController::class, 'monster'])->name('monster');
-    Route::get('search', [HomeController::class, 'search'])->name('search');
+// Public game references: one route file per game (see config/games.php)
+require __DIR__.'/eternum.php';
+require __DIR__.'/skazanie.php';
+
+Route::middleware('web')->group(function () {
 
     Route::get('login', [AuthController::class, 'loginView'])->name('login-view');
     Route::post('login', [AuthController::class, 'login'])->name('login');
@@ -170,4 +165,3 @@ Route::middleware('auth')->group(function () {
 //    Route::get('image-zoom-page', [PageController::class, 'imageZoom'])->name('image-zoom');
 });
 
-Route::get('/', [HomeController::class, 'main'])->name('main');
